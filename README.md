@@ -1,14 +1,21 @@
 E-commerce Complaint Management Automation
 
-Project Overview
+An automated complaint management solution built using n8n, Google Forms, Google Sheets, and Gmail.
 
-An automated complaint management solution built using n8n, Google Forms, Google Sheets, and Gmail. The system helps manage customer complaints, assign priorities, route complaints to departments, acknowledge customers, and escalate SLA breaches.
+1. Project Overview
 
-Business Problem
+The system automates customer complaint intake, classification, priority assignment, department routing, customer acknowledgement, and SLA breach escalation.
 
-Manual complaint handling can cause delayed responses, missed escalations, and poor visibility into unresolved complaints.
+2. Business Problem
 
-Solution
+Manual complaint handling can result in:
+
+* Delayed customer responses
+* Missed SLA deadlines
+* Poor visibility into unresolved complaints
+* Repetitive manual follow-ups
+
+3. Solution Architecture
 
 Two n8n workflows automate the complaint lifecycle.
 
@@ -31,35 +38,38 @@ Workflow 2: SLA Monitoring
 * Sends escalation emails for overdue complaints.
 * Updates the Escalation Sent field to avoid repeated alerts.
 
-Technology Stack
+4. Technology Stack
 
-* n8n – Workflow automation
-* Google Forms – Complaint intake
-* Google Sheets – Complaint tracking and storage
-* Gmail – Customer notifications and escalation
-* JavaScript – Data processing in Code node
+Technology	Purpose
+n8n	Workflow automation
+Google Forms	Complaint intake
+Google Sheets	Complaint tracking
+Gmail	Notifications and escalation
+JavaScript	Data processing
 
-Business Benefits
+5. Business Benefits
 
 * Reduces manual complaint handling.
 * Improves complaint visibility and tracking.
 * Supports priority-based routing.
 * Helps identify overdue complaints.
-* Reduces the risk of repeated escalation notifications.
+* Reduces repeated escalation notifications.
 
-Repository Structure
+6. Repository Structure
 
-* workflow-1-complaint-intake.json – Complaint intake and routing workflow
-* workflow-2-sla-monitoring.json – SLA monitoring workflow
+n8n-workflow-automation/
+├── workflow-1-complaint-intake.json
+├── workflow-2-sla-monitoring.json
+└── README.md
 
-Testing
+7. Testing
 
 Workflows were tested using sample complaint records, including high-priority and overdue complaints.
 
-Project Status
+8. Project Status
 
 Implemented and tested with sample data.
 
-Important Note
+9. Important Note
 
 Exported workflow files do not include authentication credentials. Google Sheets and Gmail credentials must be configured separately when importing the workflows.
