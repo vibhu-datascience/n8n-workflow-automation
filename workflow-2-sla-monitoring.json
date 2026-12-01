@@ -1,0 +1,400 @@
+{
+  "name": "E-commerce Complaint SLA Monitoring",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes",
+              "minutesInterval": 15
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        0,
+        0
+      ],
+      "id": "3eedb870-a5ce-4968-a0e1-0691ed9b8c90",
+      "name": "Schedule Trigger"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "=https://docs.google.com/spreadsheets/d/1agxCZDU8jydMmkiT8bVHxppWa_sZCpT1x5SNenAlQRk/edit?gid=1710976902#gid=1710976902\n",
+          "mode": "url"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1216690548,
+          "mode": "list",
+          "cachedResultName": "Complaint_Tracker_N8N ",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1agxCZDU8jydMmkiT8bVHxppWa_sZCpT1x5SNenAlQRk/edit#gid=1216690548"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        224,
+        0
+      ],
+      "id": "48c4aa22-0da4-4a70-a2ac-ee9d9ab9b2dd",
+      "name": "Get row(s) in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "4MaAGGtr999nKiLd",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "b76bb8b6-c446-4041-a838-c5f2d0f47786",
+              "leftValue": "={{ $json[\"Complaint Status\"] }}",
+              "rightValue": "Open",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            },
+            {
+              "id": "205d158b-574e-45a3-927a-8f9f50ce748b",
+              "leftValue": "={{ $json[\"Escalation Sent\"] }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "empty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        448,
+        0
+      ],
+      "id": "d35dc3d5-c669-4105-b53a-5e4b75642c62",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "ce9c50fe-2267-4e0a-90eb-72b8dd6d6a18",
+              "leftValue": "={{ new Date($json[\"SLA Deadline\"]).getTime() }}",
+              "rightValue": "={{ Date.now() }}",
+              "operator": {
+                "type": "number",
+                "operation": "lt"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        672,
+        -96
+      ],
+      "id": "52af5426-b0ad-4b1b-9690-72ac40325c1e",
+      "name": "If1"
+    },
+    {
+      "parameters": {
+        "sendTo": "vibhu426@gmail.com",
+        "subject": "={{ 'SLA BREACH | Order ' + $json[\"Order ID\"] + ' | ' + $json[\"Priority\"] + ' Priority' }}",
+        "message": "=SLA BREACH ALERT  A customer complaint has exceeded its SLA deadline.  Customer Name: {{ $json[\"Customer Name\"] }} Customer Email: {{ $json[\"Customer Email\"] }} Order ID: {{ $json[\"Order ID\"] }} Complaint Category: {{ $json[\"Complaint Category\"] }} Priority: {{ $json[\"Priority\"] }} Assigned Department: {{ $json[\"Assigned Department\"] }} Complaint Status: {{ $json[\"Complaint Status\"] }} SLA Deadline: {{ $json[\"SLA Deadline\"] }}  Complaint Description: {{ $json[\"Complaint Description\"] }}  Action Required: Please review and resolve this complaint as soon as possible.",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        896,
+        -192
+      ],
+      "id": "e23abba4-c293-46c8-b461-e4fb93347672",
+      "name": "Send a message",
+      "webhookId": "0a2f5d04-e7ed-4d3a-b825-5865ef9d00b5",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "lexYjAk5mzSnjHQi",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "1agxCZDU8jydMmkiT8bVHxppWa_sZCpT1x5SNenAlQRk",
+          "mode": "list",
+          "cachedResultName": "Ecommerce_Complaint_Tracker",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1agxCZDU8jydMmkiT8bVHxppWa_sZCpT1x5SNenAlQRk/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1216690548,
+          "mode": "list",
+          "cachedResultName": "Complaint_Tracker_N8N ",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1agxCZDU8jydMmkiT8bVHxppWa_sZCpT1x5SNenAlQRk/edit#gid=1216690548"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Escalation Sent": "Yes",
+            "Order ID": "={{ $('If1').item.json[\"Order ID\"] }}"
+          },
+          "matchingColumns": [
+            "Order ID"
+          ],
+          "schema": [
+            {
+              "id": "Timestamp",
+              "displayName": "Timestamp",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Customer Name",
+              "displayName": "Customer Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Customer Email",
+              "displayName": "Customer Email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Order ID",
+              "displayName": "Order ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Complaint Description",
+              "displayName": "Complaint Description",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Order Date",
+              "displayName": "Order Date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Complaint Category",
+              "displayName": "Complaint Category",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Priority",
+              "displayName": "Priority",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Assigned Department",
+              "displayName": "Assigned Department",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Complaint Status",
+              "displayName": "Complaint Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "SLA Deadline",
+              "displayName": "SLA Deadline",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Escalation Sent",
+              "displayName": "Escalation Sent",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1024,
+        -192
+      ],
+      "id": "b53b7043-82a4-4603-a4a0-594bf4d04ba0",
+      "name": "Update row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "4MaAGGtr999nKiLd",
+          "name": "Google Sheets account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Get row(s) in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "If1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If1": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a message": {
+      "main": [
+        [
+          {
+            "node": "Update row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "timeSavedMode": "fixed",
+    "timezone": "Asia/Kolkata",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": false
+  },
+  "versionId": "21426de5-16e8-4a60-8e7f-ac27c8fd824c",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "14df573558aec0cf8fe8f47bc1d61a91fbf4e7195d78e433c0bff5f223ef4e3c"
+  },
+  "nodeGroups": [],
+  "id": "CZtn99YKq1DGOJGP",
+  "tags": []
+}

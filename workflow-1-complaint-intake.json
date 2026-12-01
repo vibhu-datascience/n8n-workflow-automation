@@ -1,0 +1,358 @@
+{
+  "name": "Complaint Intake & Routing",
+  "nodes": [
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "documentId": {
+          "__rl": true,
+          "value": "https://docs.google.com/spreadsheets/d/1agxCZDU8jydMmkiT8bVHxppWa_sZCpT1x5SNenAlQRk/edit?gid=1710976902#gid=1710976902",
+          "mode": "url"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1710976902,
+          "mode": "list",
+          "cachedResultName": "Form Responses 1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1agxCZDU8jydMmkiT8bVHxppWa_sZCpT1x5SNenAlQRk/edit#gid=1710976902"
+        },
+        "event": "rowAdded",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "a92f09ca-9a88-42de-a6df-78fe4fdd9be3",
+      "name": "Google Sheets Trigger",
+      "credentials": {
+        "googleSheetsTriggerOAuth2Api": {
+          "id": "zARgrGn9B3HA4s2P",
+          "name": "Google Sheets Trigger account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "\nreturn $input.all().map(item => {\n  const description = (\n    item.json[\"Complaint Description\"] || \"\"\n  ).toLowerCase();\n\n  let category = \"General\";\n  let priority = \"Low\";\n  let department = \"Customer Support\";\n\n  // 1. Identify complaint category\n  if (/deliver|delivery|shipment|courier|tracking|late order/.test(description)) {\n    category = \"Delivery\";\n    department = \"Delivery Operations\";\n  } \n  else if (/payment|paid|transaction|charged|refund money/.test(description)) {\n    category = \"Payment\";\n    department = \"Payments Team\";\n  } \n  else if (/damaged|broken|defective|quality|wrong product/.test(description)) {\n    category = \"Product\";\n    department = \"Product Support\";\n  } \n  else if (/refund|return|money back|reimburse/.test(description)) {\n    category = \"Refund\";\n    department = \"Refunds Team\";\n  }\n\n  // 2. Assign priority\n  if (/urgent|immediate|emergency|not delivered|10 days|serious/.test(description)) {\n    priority = \"High\";\n  } \n  else if (/delay|late|issue|problem|not working|missing/.test(description)) {\n    priority = \"Medium\";\n  }\n\n  // 3. Calculate SLA deadline\n  const slaHours = {\n    High: 4,\n    Medium: 24,\n    Low: 72\n  };\n\n  const deadline = new Date();\n  deadline.setHours(deadline.getHours() + slaHours[priority]);\n\n  // 4. Add calculated fields\n  item.json[\"Complaint Category\"] = category;\n  item.json[\"Priority\"] = priority;\n  item.json[\"Assigned Department\"] = department;\n  item.json[\"Complaint Status\"] = \"Open\";\n  item.json[\"SLA Deadline\"] = deadline.toISOString();\n\n  return item;\n});\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        224,
+        0
+      ],
+      "id": "93bf2ff7-aa8c-40cd-b56a-d99a799fbffa",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "https://docs.google.com/spreadsheets/d/1agxCZDU8jydMmkiT8bVHxppWa_sZCpT1x5SNenAlQRk/edit?gid=1216690548#gid=1216690548",
+          "mode": "url"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1216690548,
+          "mode": "list",
+          "cachedResultName": "Complaint_Tracker_N8N ",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1agxCZDU8jydMmkiT8bVHxppWa_sZCpT1x5SNenAlQRk/edit#gid=1216690548"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Timestamp",
+              "displayName": "Timestamp",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Customer Name",
+              "displayName": "Customer Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Customer Email",
+              "displayName": "Customer Email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Order ID",
+              "displayName": "Order ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Complaint Description",
+              "displayName": "Complaint Description",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Order Date",
+              "displayName": "Order Date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Complaint Category",
+              "displayName": "Complaint Category",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Priority",
+              "displayName": "Priority",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Assigned Department",
+              "displayName": "Assigned Department",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Complaint Status",
+              "displayName": "Complaint Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "SLA Deadline",
+              "displayName": "SLA Deadline",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        448,
+        0
+      ],
+      "id": "455adfb6-340f-4c36-846f-06ed396d3b92",
+      "name": "Append row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "4MaAGGtr999nKiLd",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $json[\"Customer Email\"] }}",
+        "subject": "=Complaint Received – Order {{ $json[\"Order ID\"] }}",
+        "message": "= <p>Dear {{ $json[\"Customer Name\"] }},</p>  <p>Thank you for contacting us. We have successfully received your complaint.</p>  <p><b>Complaint Details:</b></p>  <ul>   <li>Order ID: {{ $json[\"Order ID\"] }}</li>   <li>Category: {{ $json[\"Complaint Category\"] }}</li>   <li>Priority: {{ $json[\"Priority\"] }}</li>   <li>Assigned Department: {{ $json[\"Assigned Department\"] }}</li>   <li>Complaint Status: {{ $json[\"Complaint Status\"] }}</li> </ul>  <p>Our team will review your complaint and work towards resolving it as soon as possible.</p>  <p>We appreciate your patience.</p>  <p>Regards,<br>Customer Support Team</p>",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        672,
+        112
+      ],
+      "id": "d15350f5-0681-46b8-8d92-b51b4a02326c",
+      "name": "Send a message",
+      "webhookId": "7e710c73-e429-4eb8-9498-4f271d5958d6",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "lexYjAk5mzSnjHQi",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "6624c194-2e21-4e0d-92ec-ae7d093fb634",
+              "leftValue": "={{ $json[\"Priority\"] }}",
+              "rightValue": "High",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        896,
+        0
+      ],
+      "id": "802bdc10-a85a-4ed0-93c8-7981ad8b2056",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "sendTo": "vibhu426@gmail.com",
+        "subject": "=URGENT: High Priority Complaint - Order {{ $json[\"Order ID\"] }}",
+        "message": "=<p>Hello Team,</p>  <p>A new <b>HIGH PRIORITY</b> customer complaint has been received and requires immediate attention.</p>  <p><b>Complaint Details:</b></p>  <ul> <li>Customer Name: {{ $json[\"Customer Name\"] }}</li> <li>Customer Email: {{ $json[\"Customer Email\"] }}</li> <li>Order ID: {{ $json[\"Order ID\"] }}</li> <li>Category: {{ $json[\"Complaint Category\"] }}</li> <li>Priority: {{ $json[\"Priority\"] }}</li> <li>Assigned Department: {{ $json[\"Assigned Department\"] }}</li> <li>Complaint Description: {{ $json[\"Complaint Description\"] }}</li> <li>SLA Deadline: {{ $json[\"SLA Deadline\"] }}</li> </ul>  <p>Please review this complaint and take immediate action.</p>  <p>Regards,<br>Customer Complaint Automation System</p>",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        1120,
+        -96
+      ],
+      "id": "16b8eaf9-1689-4575-bf5c-2a88e4f10afb",
+      "name": "Send a message1",
+      "webhookId": "90fa5d33-69c1-4f9b-98e3-01882bda1e72",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "lexYjAk5mzSnjHQi",
+          "name": "Gmail account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Google Sheets Trigger": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append row in sheet": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a message": {
+      "main": [
+        []
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Send a message1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "e7b4099c-be67-4d71-b7cf-4d46a000d6da",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "14df573558aec0cf8fe8f47bc1d61a91fbf4e7195d78e433c0bff5f223ef4e3c"
+  },
+  "nodeGroups": [],
+  "id": "KM1HiayCOjGbI8cC",
+  "tags": []
+}
