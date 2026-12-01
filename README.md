@@ -1,75 +1,93 @@
-E-commerce Complaint Management Automation
+# E-commerce Complaint Management Automation
 
-An automated complaint management solution built using n8n, Google Forms, Google Sheets, and Gmail.
+**An automated customer complaint management and SLA escalation system built using n8n, Google Forms, Google Sheets, and Gmail.**
 
-1. Project Overview
+---
 
-The system automates customer complaint intake, classification, priority assignment, department routing, customer acknowledgement, and SLA breach escalation.
+## 1. Project Overview
 
-2. Business Problem
+This project automates the customer complaint management process for an e-commerce business using workflow automation.
 
-Manual complaint handling can result in:
+The system captures customer complaints, categorizes them, assigns priority levels, routes them to relevant departments, sends acknowledgement emails, and monitors Service Level Agreement (SLA) deadlines.
 
-* Delayed customer responses
-* Missed SLA deadlines
-* Poor visibility into unresolved complaints
-* Repetitive manual follow-ups
+The objective is to reduce manual work, improve complaint tracking, and ensure timely escalation of unresolved complaints.
 
-3. Solution Architecture
+## 2. Business Problem
 
-Two n8n workflows automate the complaint lifecycle.
+Manual complaint management can create several operational challenges:
 
-Workflow 1: Complaint Intake & Routing
+- Delayed responses to customer complaints.
+- Lack of centralized complaint tracking.
+- Difficulty identifying high-priority complaints.
+- Missed SLA deadlines.
+- Repetitive manual follow-ups and escalations.
 
-* Captures complaints through Google Sheets Trigger.
-* Processes complaint details using a Code node.
-* Categorizes complaints and assigns priority.
-* Routes complaints to the appropriate department.
-* Stores complaint records in Google Sheets.
-* Sends customer acknowledgement emails.
-* Sends alerts for high-priority complaints.
+## 3. Proposed Solution
 
-Workflow 2: SLA Monitoring
+The project consists of two n8n workflows that automate the complaint management lifecycle.
 
-* Runs periodically using Schedule Trigger.
-* Retrieves complaint records from Google Sheets.
-* Filters unresolved complaints.
-* Checks whether the SLA deadline has passed.
-* Sends escalation emails for overdue complaints.
-* Updates the Escalation Sent field to avoid repeated alerts.
+### Workflow 1: Complaint Intake & Routing
 
-4. Technology Stack
+**Purpose:** Automate complaint registration, classification, routing, and customer communication.
 
-Technology	Purpose
-n8n	Workflow automation
-Google Forms	Complaint intake
-Google Sheets	Complaint tracking
-Gmail	Notifications and escalation
-JavaScript	Data processing
+**Process:**
 
-5. Business Benefits
+1. Customer submits a complaint through Google Forms.
+2. Google Sheets Trigger detects the newly submitted complaint.
+3. A JavaScript Code node processes complaint information.
+4. Complaint category, priority, and responsible department are assigned.
+5. Complaint details are stored in Google Sheets.
+6. Customer receives an acknowledgement email.
+7. High-priority complaints trigger an additional escalation email.
 
-* Reduces manual complaint handling.
-* Improves complaint visibility and tracking.
-* Supports priority-based routing.
-* Helps identify overdue complaints.
-* Reduces repeated escalation notifications.
+### Workflow 2: SLA Monitoring & Escalation
 
-6. Repository Structure
+**Purpose:** Monitor unresolved complaints and identify SLA breaches automatically.
 
+**Process:**
+
+1. Schedule Trigger runs the workflow periodically.
+2. Complaint records are retrieved from Google Sheets.
+3. The workflow filters complaints with Open status.
+4. SLA deadlines are compared against the current date and time.
+5. Overdue complaints trigger escalation emails.
+6. The `Escalation Sent` field is updated to prevent repeated notifications.
+
+## 4. Technology Stack
+
+| Technology | Purpose |
+|---|---|
+| n8n | Workflow automation |
+| Google Forms | Complaint submission |
+| Google Sheets | Complaint database and tracking |
+| Gmail | Customer notifications and escalation |
+| JavaScript | Data processing and business rules |
+
+## 5. Business Rules
+
+- Complaints are categorized according to complaint details.
+- Priority is assigned using predefined business rules.
+- Complaints are routed to the relevant department.
+- Customers receive acknowledgement emails after complaint registration.
+- High-priority complaints trigger escalation notifications.
+- Only unresolved complaints are considered for SLA monitoring.
+- An escalation notification is sent when the SLA deadline has passed.
+- The escalation status is updated to avoid repeated alerts.
+
+## 6. Key Business Benefits
+
+- Reduces manual complaint handling.
+- Improves operational efficiency.
+- Enables centralized complaint tracking.
+- Supports priority-based complaint management.
+- Improves visibility into overdue complaints.
+- Helps teams respond to SLA breaches on time.
+
+## 7. Repository Structure
+
+```text
 n8n-workflow-automation/
+│
 ├── workflow-1-complaint-intake.json
 ├── workflow-2-sla-monitoring.json
 └── README.md
-
-7. Testing
-
-Workflows were tested using sample complaint records, including high-priority and overdue complaints.
-
-8. Project Status
-
-Implemented and tested with sample data.
-
-9. Important Note
-
-Exported workflow files do not include authentication credentials. Google Sheets and Gmail credentials must be configured separately when importing the workflows.
